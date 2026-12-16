@@ -1,5 +1,5 @@
 // ✅ KRM Brite Service Worker - Images Only Caching
-const CACHE_VERSION = 'v10'; // Force update to bust old caches
+const CACHE_VERSION = 'v11'; // Force update to bust old caches
 const STATIC_CACHE = `krm-static-${CACHE_VERSION}`;
 const IMAGE_CACHE  = `krm-images-${CACHE_VERSION}`;
 

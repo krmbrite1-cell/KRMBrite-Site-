@@ -38,13 +38,19 @@ const storeData = {
             reviewsCount: 185,
             badges: ["Sale"],
             boughtText: "1.8K+ Bought in Past Week",
+            highlights: [
+                "Ready-to-Use 500ml Direct Use Bottle",
+                "No Need Fabric Conditioner",
+                "Long-Lasting Lavender Fragrance"
+            ],
             images: [
-                "Product/Sample/S1.avif",
-                "Product/Sample/S2.avif",
-                "Product/Sample/S3.avif",
-                "Product/Sample/S4.avif",
-                "Product/Sample/S5.avif",
-                "Product/Sample/S6.avif"
+                "Product/Sample/S1.webp",
+                "Product/Sample/S2.webp",
+                "Product/Sample/S3.webp",
+                "Product/Sample/S4.webp",
+                "Product/Sample/S5.webp",
+                "Product/Sample/S6.webp",
+                "Product/Sample/S7.webp"
             ],
             aboutHtml: `<div style="margin-top:20px;">
                             <h3 style="margin-bottom:25px; font-size:1.8rem; color:#0f172a; text-align:center;">Why Choose <span style="color:#2563eb;">KRM Brite?</span></h3>
@@ -76,24 +82,27 @@ const storeData = {
             id: "detergent-fabric-conditioner",
             title: "Detergent + Fabric Conditioner Concentrate 1kg Makes 5 Litres",
             description: "Experience premium hospitality-grade cleaning. Our 2-in-1 ultra-concentrated formula combines powerful detergent with fabric conditioner, allowing you to make 5 litres from a single pack.\n\nDetergent + Fabric Conditioner ( 2 in 1 )\nOne Wash, Two Benefits\nPowerful detergent removes dirt and stains while fabric conditioner keeps clothes soft, smooth and fresh with a long-lasting fragrance",
-            price: 499.00,
+            price: 399.00,
             compareAtPrice: 599.00,
             rating: 4.9,
             reviewsCount: 148,
             badges: ["Sale"],
-            boughtText: "900+ Bought in Past Week",
+            boughtText: "1.2K+ Bought in Past Week",
+            highlights: [
+                "Makes Instant 5 Litres at Home",
+                "2-in-1 Powerful Detergent + Fabric Conditioner",
+                "99.9% Hospital-Grade Germ & Virus Protection"
+            ],
             videoUrl: "https://youtu.be/wzkIU4E5kwc?si=1czx_b3ezZrfyplZ",
             images: [
-                "Product/Liquid Detergent/D1.avif",
-                "Product/Liquid Detergent/D2.avif",
-                "Product/Liquid Detergent/D3.avif",
-                "Product/Liquid Detergent/D4.avif",
-                "Product/Liquid Detergent/D5.avif",
-                "Product/Liquid Detergent/D6.avif",
-                "Product/Liquid Detergent/D7.avif",
-                "Product/Liquid Detergent/D8.avif",
-                "Product/Liquid Detergent/D9.avif",
-                "Product/Liquid Detergent/D10.avif"
+                "Product/Liquid Detergent/D1.webp",
+                "Product/Liquid Detergent/D2.webp",
+                "Product/Liquid Detergent/D3.webp",
+                "Product/Liquid Detergent/D4.webp",
+                "Product/Liquid Detergent/D5.webp",
+                "Product/Liquid Detergent/D6.webp",
+                "Product/Liquid Detergent/D7.webp",
+                "Product/Liquid Detergent/D8.webp"
             ],
             aboutHtml: `<div style="margin-top:20px;">
                             <h3 style="margin-bottom:25px; font-size:1.8rem; color:#0f172a; text-align:center;">Why Choose <span style="color:#2563eb;">KRM Brite?</span></h3>

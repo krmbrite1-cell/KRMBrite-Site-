@@ -51,30 +51,11 @@ document.addEventListener("DOMContentLoaded", () => {
         pkgImg.src = hasSample ? "HI/ForSample.png" : "HI/MainBox.png";
     }
 
-    // 🎟️ Show "Have a coupon code?" only for regular products (hidden for sample products)
+    // 🎟️ Temporarily hidden on checkout page
     function updateCouponSectionVisibility() {
         const couponSec = document.getElementById("couponSection");
-        if (!couponSec) return;
-
-        // Check if cart has at least one regular (non-sample) product
-        const hasRegularProduct = cart.some(item => {
-            const liveProd = (typeof storeData !== 'undefined' && storeData.products) 
-                ? storeData.products.find(p => p.id === item.id) 
-                : null;
-            const currentTitle = liveProd ? liveProd.title : item.title;
-            return !isSampleProduct({ id: item.id, title: currentTitle });
-        });
-
-        if (!hasRegularProduct) {
-            // Cart has only sample product(s) or is empty: hide "Have a coupon code?" option
+        if (couponSec) {
             couponSec.style.display = 'none';
-            if (appliedCoupon) {
-                appliedCoupon = null;
-                sessionStorage.removeItem('krm_applied_coupon');
-            }
-        } else {
-            // Cart has regular product(s): show "Have a coupon code?" option with Regular Customer note
-            couponSec.style.display = 'block';
         }
     }
 

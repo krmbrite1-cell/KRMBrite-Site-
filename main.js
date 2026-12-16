@@ -103,14 +103,18 @@ function loadProductOverridesAndInit() {
         window._productOverrides = ovData;
         window._productStock = stockData;
 
+        const hasStaleAvif = (imgs) => Array.isArray(imgs) && imgs.some(img =>
+            typeof img === 'string' && /Product\/(Sample|Liquid Detergent)\/.*\.avif$/i.test(img)
+        );
+
         // Start with fresh static products
         let mergedProducts = _staticProducts.map(p => {
             const ov = ovData[p.id] || {};
-            // Protect high-resolution official assets from being overwritten by low-res base64 / overrides
+            // Protect high-resolution official assets from being overwritten by low-res base64 / stale AVIF overrides
             let finalImages = p.images;
             if (ov.images && Array.isArray(ov.images) && ov.images.length > 0) {
                 const hasBase64 = ov.images.some(img => typeof img === 'string' && img.startsWith('data:image'));
-                if (!hasBase64 && p.id !== 'sample-product') {
+                if (!hasBase64 && !hasStaleAvif(ov.images) && p.id !== 'sample-product') {
                     finalImages = ov.images;
                 }
             }
@@ -130,7 +134,13 @@ function loadProductOverridesAndInit() {
             if (!existing) {
                 mergedProducts.push({ ...pData, ...(ovData[pData.id] || {}) });
             } else {
-                Object.assign(existing, pData, ovData[pData.id] || {});
+                const ov = ovData[pData.id] || {};
+                const protectedImages = existing.images;
+                const incomingImages = ov.images || pData.images;
+                Object.assign(existing, pData, ov);
+                if (existing.id === 'sample-product' || hasStaleAvif(incomingImages)) {
+                    existing.images = protectedImages;
+                }
             }
         });
 
@@ -703,11 +713,18 @@ function renderProducts() {
                 }
             }
 
-            // Ensure image is immediately 100% visible
+            // Ensure image is immediately 100% visible and matches current product images
             const imgDefault = card.querySelector('.img-default');
             if (imgDefault) {
+                if (product.images && product.images[0] && imgDefault.getAttribute('src') !== product.images[0]) {
+                    imgDefault.src = product.images[0];
+                }
                 imgDefault.style.opacity = '1';
                 if (index === 0) imgDefault.decoding = 'sync';
+            }
+            const imgHover = card.querySelector('.img-hover');
+            if (imgHover && product.images && product.images[1] && imgHover.getAttribute('src') !== product.images[1]) {
+                imgHover.src = product.images[1];
             }
         });
         return;
@@ -763,13 +780,17 @@ function renderProducts() {
                         <span class="stars">${generateStars(parseFloat(displayRating))}</span>
                         <span>${displayRating} / 5.0 (${displayCount} reviews)</span>
                     </div>
-                    ${isSingle ? `
+                    ${(Array.isArray(product.highlights) && product.highlights.length > 0) ? `
+                        <ul class="single-prod-highlights">
+                            ${product.highlights.map(h => `<li><span class="chk">✓</span> ${h}</li>`).join('')}
+                        </ul>
+                    ` : (isSingle ? `
                         <ul class="single-prod-highlights">
                             <li><span class="chk">✓</span> Makes Instant 5 Litres at Home</li>
                             <li><span class="chk">✓</span> 2-in-1 Powerful Detergent + Fabric Conditioner</li>
                             <li><span class="chk">✓</span> 99.9% Hospital-Grade Germ & Virus Protection</li>
                         </ul>
-                    ` : ''}
+                    ` : '')}
                     <div class="product-price">
                         <span class="price-current">${storeData.settings.currencySymbol} ${product.price.toFixed(2)} ${storeData.settings.currencyCode}</span>
                         ${product.compareAtPrice ? `<span class="price-compare">Rs. ${product.compareAtPrice.toFixed(2)} INR</span>` : ''}
