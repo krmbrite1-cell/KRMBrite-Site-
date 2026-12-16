@@ -17,7 +17,7 @@
             sessionStorage.setItem('krm_ref_code', clean);
             localStorage.setItem('krm_ref_code', clean);
         }
-    } catch(e) {}
+    } catch (e) { }
 })();
 
 // Cart state
@@ -32,7 +32,7 @@ window._reviewShortsConfig = null;
 try {
     const _cachedShorts = localStorage.getItem('krm_review_shorts_config');
     if (_cachedShorts) window._reviewShortsConfig = JSON.parse(_cachedShorts);
-} catch(e) {}
+} catch (e) { }
 
 // ── CACHE HELPERS (localStorage - 3 min TTL to protect Firebase Free Quota) ─
 const _CACHE_TTL = 3 * 60 * 1000; // 3 minutes cache (eliminates 85%+ repeat reads while keeping site fresh)
@@ -44,14 +44,14 @@ function _cacheGet(key) {
         if (!parsed || !parsed.t || parsed.d === undefined) return null;
         if (Date.now() - parsed.t > _CACHE_TTL) return null; // Expired
         return parsed.d;
-    } catch(e) {
+    } catch (e) {
         return null;
     }
 }
 function _cacheSet(key, data) {
-    try { 
-        localStorage.setItem('krm_c_' + key, JSON.stringify({ d: data, t: Date.now() })); 
-    } catch(e) {}
+    try {
+        localStorage.setItem('krm_c_' + key, JSON.stringify({ d: data, t: Date.now() }));
+    } catch (e) { }
 }
 // ────────────────────────────────────────────────────────────
 
@@ -78,15 +78,15 @@ function loadProductOverridesAndInit() {
                 if (el) el.style.display = 'none';
             });
         }
-    } catch(e) {}
+    } catch (e) { }
 
     // 🚀 Capture static products once at the start of this function
     const _staticProducts = (typeof storeData !== 'undefined' && storeData.products) ? [...storeData.products] : [];
-    
+
     let ovData = {};
     let fsData = [];
     let stockData = {};
-    
+
     // Status flags for first load
     let flags = { ov: false, fs: false, st: false };
     let localHasRendered = false;
@@ -97,7 +97,7 @@ function loadProductOverridesAndInit() {
         if (!localHasRendered && !force) {
             if (!flags.ov || !flags.fs || !flags.st) return;
         }
-        
+
         localHasRendered = true;
 
         window._productOverrides = ovData;
@@ -150,8 +150,8 @@ function loadProductOverridesAndInit() {
         try {
             const hiddenIds = mergedProducts.filter(p => p.hidden).map(p => p.id);
             localStorage.setItem('krm_hidden_products', JSON.stringify(hiddenIds));
-        } catch(e) {}
-        
+        } catch (e) { }
+
         // 🚀 Initial full build
         if (!window._appInitialized || force) {
             initApp();
@@ -171,7 +171,7 @@ function loadProductOverridesAndInit() {
         if (document.getElementById('product-grid')) renderProducts();
         if (typeof renderProductDetails === 'function') renderProductDetails();
         if (typeof updateStockDisplay === 'function') updateStockDisplay();
-        
+
         // 🚀 Trigger background precaching for all images (Idea 2)
         _triggerBackgroundPrecache(mergedProducts);
 
@@ -183,7 +183,7 @@ function loadProductOverridesAndInit() {
     setTimeout(() => {
         if (!localHasRendered) {
             console.warn("Firestore slow, falling back to static data");
-            syncUI(true); 
+            syncUI(true);
         }
     }, 800);
 
@@ -252,7 +252,7 @@ function _applySiteConfig(data) {
         };
         try {
             localStorage.setItem('krm_review_shorts_config', JSON.stringify(window._reviewShortsConfig));
-        } catch(e) {}
+        } catch (e) { }
         renderPublicReviews();
         if (typeof renderProductReviews === 'function') renderProductReviews();
     }
@@ -300,7 +300,7 @@ function getReviewShortsHTML() {
         try {
             const cached = localStorage.getItem('krm_review_shorts_config');
             if (cached) config = JSON.parse(cached);
-        } catch(e) {}
+        } catch (e) { }
     }
     if (!config || !config.enabled || !config.videoId) return '';
 
@@ -456,12 +456,12 @@ function renderGlobalSettings() {
 function renderNavigation() {
     const desktopNav = document.getElementById('desktop-nav');
     const mobileNav = document.getElementById('mobile-nav');
-    
+
     if (!desktopNav || !mobileNav || typeof storeData === 'undefined' || !storeData.navigation) return;
-    
+
     desktopNav.innerHTML = '';
     mobileNav.innerHTML = '';
-    
+
     storeData.navigation.forEach(item => {
         const desktopLink = `<a href="${item.link}">${item.name}</a>`;
         desktopNav.innerHTML += desktopLink;
@@ -475,7 +475,7 @@ let slideInterval = null;
 function renderHero() {
     const sliderContainer = document.getElementById('hero-slider');
     if (!sliderContainer) return;
-    
+
     const existingSlides = sliderContainer.querySelectorAll('.hero-slide');
     if (existingSlides.length > 1) {
         setupSlider();
@@ -484,12 +484,12 @@ function renderHero() {
         if (slideInterval) clearInterval(slideInterval);
         return;
     }
-    
+
     if (storeData.hero.slides && storeData.hero.slides.length > 0) {
         storeData.hero.slides.forEach((slideImg, index) => {
             // Skip slides that are already present in DOM
             if (index < existingSlides.length) return;
-            
+
             const slideDiv = document.createElement('div');
             slideDiv.className = `hero-slide ${index === 0 && existingSlides.length === 0 ? 'active' : ''}`;
             const link = document.createElement('a');
@@ -497,7 +497,7 @@ function renderHero() {
             link.style.display = 'block';
             link.style.width = '100%';
             link.style.height = '100%';
-            
+
             const picture = document.createElement('picture');
             if (slideImg.includes('Sample')) {
                 picture.innerHTML = `
@@ -515,12 +515,12 @@ function renderHero() {
             } else {
                 picture.innerHTML = `<img src="${slideImg}" alt="Hero Slide ${index + 1}" class="loaded" onload="this.classList.add('loaded')" loading="lazy">`;
             }
-            
+
             link.appendChild(picture);
             slideDiv.appendChild(link);
             sliderContainer.appendChild(slideDiv);
         });
-        
+
         const allSlides = sliderContainer.querySelectorAll('.hero-slide');
         if (allSlides.length > 1) {
             setupSlider();
@@ -530,10 +530,10 @@ function renderHero() {
 
 function setupSlider() {
     const slides = document.querySelectorAll('.hero-slide');
-    if(slides.length === 0) return;
-    
+    if (slides.length === 0) return;
+
     if (slideInterval) clearInterval(slideInterval);
-    
+
     slideInterval = setInterval(() => {
         slides[currentSlideIndex].classList.remove('active');
         currentSlideIndex = (currentSlideIndex + 1) % slides.length;
@@ -545,9 +545,9 @@ function generateStars(rating) {
     const fullStars = Math.floor(rating);
     const hasHalfStar = rating > fullStars;
     let starsHtml = '';
-    for(let i=0; i<5; i++) {
-        if(i < fullStars) starsHtml += '★';
-        else if(i === fullStars && hasHalfStar) starsHtml += '☆'; // We'll keep simplified half star or use a symbol
+    for (let i = 0; i < 5; i++) {
+        if (i < fullStars) starsHtml += '★';
+        else if (i === fullStars && hasHalfStar) starsHtml += '☆'; // We'll keep simplified half star or use a symbol
         else starsHtml += '☆';
     }
     return starsHtml;
@@ -565,21 +565,21 @@ function isProductReviewMatch(revProductId, targetProductId) {
 }
 
 function getProductRating(productId) {
-    const staticProduct = (typeof storeData !== 'undefined' && storeData.products) 
-        ? storeData.products.find(p => p.id === productId) 
+    const staticProduct = (typeof storeData !== 'undefined' && storeData.products)
+        ? storeData.products.find(p => p.id === productId)
         : null;
 
     const baseCount = staticProduct ? (staticProduct.reviewsCount || 120) : 120;
     const baseRating = staticProduct ? (staticProduct.rating || 4.9) : 4.9;
 
-    let userReviews = (typeof reviews !== 'undefined' && Array.isArray(reviews)) 
-        ? reviews.filter(r => isProductReviewMatch(r.productId, productId) && r.status === 'approved') 
+    let userReviews = (typeof reviews !== 'undefined' && Array.isArray(reviews))
+        ? reviews.filter(r => isProductReviewMatch(r.productId, productId) && r.status === 'approved')
         : [];
 
     let totalCount = baseCount + userReviews.length;
     let totalSum = baseRating * baseCount;
     userReviews.forEach(r => totalSum += (r.rating || 5));
-    
+
     let finalRating = (totalSum / totalCount).toFixed(1);
     if (isNaN(finalRating) || parseFloat(finalRating) > 5.0) finalRating = "4.9";
 
@@ -654,8 +654,8 @@ function renderProducts() {
             const stats = getProductRating(product.id);
             const displayRating = stats.count > 0 ? stats.rating : 0;
             const displayCount = stats.count > 0 ? stats.count : 0;
-            const savings = (product.compareAtPrice && product.compareAtPrice > product.price) 
-                ? Math.round(product.compareAtPrice - product.price) 
+            const savings = (product.compareAtPrice && product.compareAtPrice > product.price)
+                ? Math.round(product.compareAtPrice - product.price)
                 : 0;
 
             // Update reviews
@@ -745,8 +745,8 @@ function renderProducts() {
         const img2LoadAttr = index < 2 ? 'loading="eager"' : 'loading="lazy"';
         const decodingAttr = index === 0 ? 'decoding="sync"' : 'decoding="async"';
 
-        const savings = (product.compareAtPrice && product.compareAtPrice > product.price) 
-            ? Math.round(product.compareAtPrice - product.price) 
+        const savings = (product.compareAtPrice && product.compareAtPrice > product.price)
+            ? Math.round(product.compareAtPrice - product.price)
             : 0;
 
         const isOOS = window._productStock[product.id] && (window._productStock[product.id].total - window._productStock[product.id].sold) <= 0;
@@ -787,7 +787,7 @@ function renderProducts() {
                     ` : (isSingle ? `
                         <ul class="single-prod-highlights">
                             <li><span class="chk">✓</span> Makes Instant 5 Litres at Home</li>
-                            <li><span class="chk">✓</span> 2-in-1 Powerful Detergent + Fabric Conditioner</li>
+                            <li><span class="chk">✓</span> No Need Fabric Conditioner</li>
                             <li><span class="chk">✓</span> 99.9% Hospital-Grade Germ & Virus Protection</li>
                         </ul>
                     ` : '')}
@@ -798,12 +798,12 @@ function renderProducts() {
                     </div>
                     <div class="product-card-actions">
                         ${isOOS
-                            ? `<button class="btn btn-oos" disabled>Out of Stock</button>`
-                            : `
+                ? `<button class="btn btn-oos" disabled>Out of Stock</button>`
+                : `
                                 <button class="btn btn-secondary" onclick="addToCart('${product.id}')">Add to cart</button>
                                 <button class="btn btn-buy-now" onclick="buyNow('${product.id}')">⚡ Buy Now</button>
                             `
-                        }
+            }
                     </div>
                     ${isSingle ? `
                         <div class="single-prod-delivery">
@@ -870,24 +870,24 @@ function initDrawers() {
 // Cart Functionality
 function addToCart(productId, qty = 1, openDrawer = true) {
     const product = storeData.products.find(p => p.id === productId);
-    if(!product || product.hidden) {
+    if (!product || product.hidden) {
         showToast("This product is currently unavailable.", "error");
         return;
     }
-    
+
     const existingIndex = cart.findIndex(item => item.id === productId);
-    if(existingIndex >= 0) {
+    if (existingIndex >= 0) {
         if (openDrawer) {
             showToast("Product is already in your cart.", "success");
         }
     } else {
         cart.push({ ...product, quantity: qty });
     }
-    
+
     saveCart();
     updateCartIcon();
     renderCartDrawer();
-    
+
     if (openDrawer) {
         const cartDrawer = document.getElementById('cart-drawer');
         const cartOverlay = document.getElementById('cart-overlay');
@@ -920,9 +920,9 @@ function buyNow(productId, qty = 1) {
 
 function updateCartQuantity(productId, delta) {
     const index = cart.findIndex(item => item.id === productId);
-    if(index >= 0) {
+    if (index >= 0) {
         cart[index].quantity += delta;
-        if(cart[index].quantity <= 0) {
+        if (cart[index].quantity <= 0) {
             cart.splice(index, 1);
         }
         saveCart();
@@ -937,15 +937,15 @@ function saveCart() {
 
 function updateCartIcon() {
     const countSpan = document.getElementById('cart-count');
-    if(!countSpan) return;
-    
+    if (!countSpan) return;
+
     const count = cart.reduce((total, item) => total + item.quantity, 0);
     countSpan.textContent = count;
 }
 
 function removeFromCart(productId) {
     const index = cart.findIndex(item => item.id === productId);
-    if(index >= 0) {
+    if (index >= 0) {
         cart.splice(index, 1);
         saveCart();
         updateCartIcon();
@@ -956,24 +956,24 @@ function removeFromCart(productId) {
 function renderCartDrawer() {
     const container = document.getElementById('cart-items-container');
     const totalEl = document.getElementById('cart-total-price');
-    if(!container || !totalEl) return;
-    
-    if(cart.length === 0) {
+    if (!container || !totalEl) return;
+
+    if (cart.length === 0) {
         container.innerHTML = '<div class="empty-cart">Your cart is empty</div>';
         totalEl.textContent = `${storeData.settings.currencySymbol} 0.00 ${storeData.settings.currencyCode}`;
         return;
     }
-    
+
     let html = '';
     let total = 0;
-    
+
     window.handleCheckoutClick = () => {
         // 🚀 Ensure we clear any individual "Buy Now" item so the full cart loads instead
         localStorage.removeItem('krm_buy_now_item');
         sessionStorage.removeItem('krm_buy_now_item');
         window.location.href = 'checkout.html';
     };
-    
+
     // Update the footer button
     const cartFooter = document.querySelector('.cart-footer');
     if (cartFooter) {
@@ -982,15 +982,15 @@ function renderCartDrawer() {
             checkoutBtn.onclick = window.handleCheckoutClick;
         }
     }
-    
+
     cart.forEach(item => {
         // 🔄 SYNC: Get latest price from live storeData
         const liveProd = storeData.products.find(p => p.id === item.id);
         const currentPrice = liveProd ? liveProd.price : item.price;
-        
+
         const itemTotal = currentPrice * item.quantity;
         total += itemTotal;
-        
+
         html += `
             <div class="cart-item">
                 <img src="${item.images[0]}" class="cart-item-img" alt="${item.title}" onerror="if(this.src.endsWith('.avif'))this.src=this.src.replace('.avif','.webp')">
@@ -1009,7 +1009,7 @@ function renderCartDrawer() {
             </div>
         `;
     });
-    
+
     container.innerHTML = html;
     totalEl.textContent = `${storeData.settings.currencySymbol} ${total.toFixed(2)} ${storeData.settings.currencyCode}`;
 }
@@ -1021,21 +1021,21 @@ let reviews = _cacheGet('reviews') || [];
 
 // Save a new review to Firestore
 function saveReviews() {
-  // Legacy compatibility - actual saving now done via addReviewToFirestore
-  // This function is kept so product.js calls don't break
+    // Legacy compatibility - actual saving now done via addReviewToFirestore
+    // This function is kept so product.js calls don't break
 }
 
 async function addReviewToFirestore(reviewData) {
-  try {
-    await db.collection('reviews').add({
-      ...reviewData,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    return true;
-  } catch (err) {
-    console.error('Firestore save error:', err);
-    return false;
-  }
+    try {
+        await db.collection('reviews').add({
+            ...reviewData,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return true;
+    } catch (err) {
+        console.error('Firestore save error:', err);
+        return false;
+    }
 }
 
 // ---------------------------
@@ -1044,38 +1044,38 @@ async function addReviewToFirestore(reviewData) {
 const reviewsList = document.getElementById('reviewsList');
 
 function renderReviewSummary() {
-  const summaryContainer = document.getElementById('reviewSummary');
-  if(!summaryContainer) return;
+    const summaryContainer = document.getElementById('reviewSummary');
+    if (!summaryContainer) return;
 
-  // Show all approved reviews (both global and product-specific)
-  let approvedReviews = reviews.filter(rev => rev.status === 'approved');
-  if (approvedReviews.length === 0 && typeof storeData !== 'undefined' && storeData.defaultReviews) {
-    approvedReviews = storeData.defaultReviews.filter(rev => rev.status === 'approved');
-  }
-  const totalReviews = approvedReviews.length;
-  if(totalReviews === 0) {
-    summaryContainer.style.display = 'none';
-    return;
-  }
-  summaryContainer.style.display = 'flex';
-
-  let totalStars = 0;
-  const starCounts = {5:0, 4:0, 3:0, 2:0, 1:0};
-
-  approvedReviews.forEach(rev => {
-    totalStars += rev.rating;
-    if(starCounts[rev.rating] !== undefined) {
-       starCounts[rev.rating]++;
+    // Show all approved reviews (both global and product-specific)
+    let approvedReviews = reviews.filter(rev => rev.status === 'approved');
+    if (approvedReviews.length === 0 && typeof storeData !== 'undefined' && storeData.defaultReviews) {
+        approvedReviews = storeData.defaultReviews.filter(rev => rev.status === 'approved');
     }
-  });
+    const totalReviews = approvedReviews.length;
+    if (totalReviews === 0) {
+        summaryContainer.style.display = 'none';
+        return;
+    }
+    summaryContainer.style.display = 'flex';
 
-  const avgRating = (totalStars / totalReviews).toFixed(1);
+    let totalStars = 0;
+    const starCounts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
-  let barsHTML = '';
-  for(let i=5; i>=1; i--) {
-    const count = starCounts[i];
-    const percentage = ((count / totalReviews) * 100).toFixed(1);
-    barsHTML += `
+    approvedReviews.forEach(rev => {
+        totalStars += rev.rating;
+        if (starCounts[rev.rating] !== undefined) {
+            starCounts[rev.rating]++;
+        }
+    });
+
+    const avgRating = (totalStars / totalReviews).toFixed(1);
+
+    let barsHTML = '';
+    for (let i = 5; i >= 1; i--) {
+        const count = starCounts[i];
+        const percentage = ((count / totalReviews) * 100).toFixed(1);
+        barsHTML += `
       <div class="rs-bar-row">
         <div class="rs-bar-label">${i} ★</div>
         <div class="rs-bar-outer">
@@ -1084,9 +1084,9 @@ function renderReviewSummary() {
         <div class="rs-bar-count">${count}</div>
       </div>
     `;
-  }
+    }
 
-  summaryContainer.innerHTML = `
+    summaryContainer.innerHTML = `
     <div class="rs-left">
       <div class="rs-avg">${avgRating}</div>
       <div class="rs-stars">${'★'.repeat(Math.round(avgRating))}${'☆'.repeat(5 - Math.round(avgRating))}</div>
@@ -1099,39 +1099,39 @@ function renderReviewSummary() {
 }
 
 function renderPublicReviews() {
-  if(!reviewsList) return;
-  reviewsList.innerHTML = '';
-  let revHTML = '';
-  // Show all approved reviews (both global and product-specific)
-  let approvedReviews = reviews.filter(rev => rev.status === 'approved');
-  if (approvedReviews.length === 0 && typeof storeData !== 'undefined' && storeData.defaultReviews) {
-    approvedReviews = storeData.defaultReviews.filter(rev => rev.status === 'approved');
-  }
-  
-  const shortsVideoHTML = (typeof getReviewShortsHTML === 'function') ? getReviewShortsHTML() : '';
-  if(approvedReviews.length === 0) {
-    reviewsList.innerHTML = `
+    if (!reviewsList) return;
+    reviewsList.innerHTML = '';
+    let revHTML = '';
+    // Show all approved reviews (both global and product-specific)
+    let approvedReviews = reviews.filter(rev => rev.status === 'approved');
+    if (approvedReviews.length === 0 && typeof storeData !== 'undefined' && storeData.defaultReviews) {
+        approvedReviews = storeData.defaultReviews.filter(rev => rev.status === 'approved');
+    }
+
+    const shortsVideoHTML = (typeof getReviewShortsHTML === 'function') ? getReviewShortsHTML() : '';
+    if (approvedReviews.length === 0) {
+        reviewsList.innerHTML = `
       <div style="display: flex; flex-direction: column; width: 100%;">
         ${shortsVideoHTML}
         <div style="text-align:center; color:#94a3b8; padding:40px;">No reviews yet. Be the first to review!</div>
       </div>
     `;
-    return;
-  }
-  
-  let allPhotos = [];
-  approvedReviews.forEach(rev => {
-    let stars = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
-    let avatarLetter = (rev.name && rev.name.length > 0) ? rev.name.charAt(0).toUpperCase() : 'A';
-    let safeName = rev.name || 'Anonymous';
-    
-    if (rev.photos && rev.photos.length > 0) {
-      rev.photos.forEach(url => {
-        allPhotos.push({ url, stars: rev.rating });
-      });
+        return;
     }
-    
-    revHTML += `
+
+    let allPhotos = [];
+    approvedReviews.forEach(rev => {
+        let stars = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+        let avatarLetter = (rev.name && rev.name.length > 0) ? rev.name.charAt(0).toUpperCase() : 'A';
+        let safeName = rev.name || 'Anonymous';
+
+        if (rev.photos && rev.photos.length > 0) {
+            rev.photos.forEach(url => {
+                allPhotos.push({ url, stars: rev.rating });
+            });
+        }
+
+        revHTML += `
       <div class="review-card">
         <div class="rc-top">
           <div class="rc-user-info">
@@ -1159,26 +1159,26 @@ function renderPublicReviews() {
         </div>` : ''}
       </div>
     `;
-  });
-  
-  // Create Customer Photos Gallery HTML if there are any photos
-  let galleryHTML = '';
-  if (allPhotos.length > 0) {
-    const itemWidth = 162; // 150px item + 12px gap
-    const totalPhotosWidth = allPhotos.length * itemWidth;
-    const isOverflowing = totalPhotosWidth > window.innerWidth;
-    
-    let photoItems = allPhotos.map(p => `
+    });
+
+    // Create Customer Photos Gallery HTML if there are any photos
+    let galleryHTML = '';
+    if (allPhotos.length > 0) {
+        const itemWidth = 162; // 150px item + 12px gap
+        const totalPhotosWidth = allPhotos.length * itemWidth;
+        const isOverflowing = totalPhotosWidth > window.innerWidth;
+
+        let photoItems = allPhotos.map(p => `
       <div class="cpg-item" onclick="openReviewPhotoLightbox('${p.url}')">
         <img src="${p.url}" alt="Customer photo" loading="lazy">
         <div class="cpg-stars">${'★'.repeat(p.stars)}${'☆'.repeat(5 - p.stars)}</div>
       </div>
     `).join('');
 
-    if (isOverflowing) {
-        const speed = 40; // px per sec
-        const duration = totalPhotosWidth / speed;
-        galleryHTML = `
+        if (isOverflowing) {
+            const speed = 40; // px per sec
+            const duration = totalPhotosWidth / speed;
+            galleryHTML = `
           <div class="customer-photos-gallery" style="display: block; width: 100%;">
             <h3 class="cpg-title">Customer photos</h3>
             <div class="photos-marquee-container">
@@ -1188,8 +1188,8 @@ function renderPublicReviews() {
             </div>
           </div>
         `;
-    } else {
-        galleryHTML = `
+        } else {
+            galleryHTML = `
           <div class="customer-photos-gallery" style="display: block; width: 100%;">
             <h3 class="cpg-title">Customer photos</h3>
             <div class="cpg-scroll-container">
@@ -1197,56 +1197,56 @@ function renderPublicReviews() {
             </div>
           </div>
         `;
+        }
     }
-  }
-  
-  // Ensure lightbox exists on this page too
-  if (typeof _ensureReviewLightbox === 'undefined') {
-      window._ensureReviewLightbox = function() {
-          if (document.getElementById('reviewPhotoLightbox')) return;
-          const lb = document.createElement('div');
-          lb.id = 'reviewPhotoLightbox';
-          lb.className = 'review-lightbox';
-          lb.innerHTML = `
+
+    // Ensure lightbox exists on this page too
+    if (typeof _ensureReviewLightbox === 'undefined') {
+        window._ensureReviewLightbox = function () {
+            if (document.getElementById('reviewPhotoLightbox')) return;
+            const lb = document.createElement('div');
+            lb.id = 'reviewPhotoLightbox';
+            lb.className = 'review-lightbox';
+            lb.innerHTML = `
               <div class="review-lightbox-backdrop"></div>
               <div class="review-lightbox-content">
                   <button class="review-lightbox-close" onclick="closeReviewPhotoLightbox()">✕</button>
                   <img id="reviewLightboxImg" src="" alt="Review photo">
               </div>
           `;
-          lb.querySelector('.review-lightbox-backdrop').addEventListener('click', closeReviewPhotoLightbox);
-          document.body.appendChild(lb);
-      };
-      
-      window.openReviewPhotoLightbox = function(url) {
-          const lb = document.getElementById('reviewPhotoLightbox');
-          if (!lb) return;
-          document.getElementById('reviewLightboxImg').src = url;
-          lb.classList.add('active');
-          document.body.style.overflow = 'hidden';
-      };
+            lb.querySelector('.review-lightbox-backdrop').addEventListener('click', closeReviewPhotoLightbox);
+            document.body.appendChild(lb);
+        };
 
-      window.closeReviewPhotoLightbox = function() {
-          const lb = document.getElementById('reviewPhotoLightbox');
-          if (!lb) return;
-          lb.classList.remove('active');
-          document.body.style.overflow = '';
-      };
-  }
-  _ensureReviewLightbox();
-  
-  // Calculate dynamic duration based on number of reviews to keep speed constant
-  // Each card is ~350px + 24px gap = 374px
-  const cardWidth = 374;
-  const count = approvedReviews.length;
-  const totalWidth = count * cardWidth;
-  
-  // Speed in pixels per second — same on both desktop and mobile
-  const speed = 35;
-  const duration = totalWidth / speed;
+        window.openReviewPhotoLightbox = function (url) {
+            const lb = document.getElementById('reviewPhotoLightbox');
+            if (!lb) return;
+            document.getElementById('reviewLightboxImg').src = url;
+            lb.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
 
-  // Duplicate the reviews inside the marquee for a seamless infinite scroll effect
-  const newHTML = `
+        window.closeReviewPhotoLightbox = function () {
+            const lb = document.getElementById('reviewPhotoLightbox');
+            if (!lb) return;
+            lb.classList.remove('active');
+            document.body.style.overflow = '';
+        };
+    }
+    _ensureReviewLightbox();
+
+    // Calculate dynamic duration based on number of reviews to keep speed constant
+    // Each card is ~350px + 24px gap = 374px
+    const cardWidth = 374;
+    const count = approvedReviews.length;
+    const totalWidth = count * cardWidth;
+
+    // Speed in pixels per second — same on both desktop and mobile
+    const speed = 35;
+    const duration = totalWidth / speed;
+
+    // Duplicate the reviews inside the marquee for a seamless infinite scroll effect
+    const newHTML = `
     <div style="display: flex; flex-direction: column; width: 100%;">
       ${shortsVideoHTML}
       ${galleryHTML}
@@ -1255,44 +1255,44 @@ function renderPublicReviews() {
       </div>
     </div>
   `;
-  if (reviewsList.innerHTML !== newHTML) {
-      reviewsList.innerHTML = newHTML;
-  }
+    if (reviewsList.innerHTML !== newHTML) {
+        reviewsList.innerHTML = newHTML;
+    }
 }
 
 // Load all reviews from Firestore (cached for 3 minutes to protect daily free quota)
 function loadReviewsFromFirestore() {
-  const cached = _cacheGet('reviews');
-  if (cached && Array.isArray(cached) && cached.length > 0) {
-    window.isFirestoreReviewsLoaded = true;
-    reviews = cached;
-    renderReviewSummary();
-    renderPublicReviews();
-    if (document.getElementById('product-grid')) renderProducts();
-    if (typeof renderProductReviews === 'function') renderProductReviews();
-    return; // Served instantly from cache with 0 Firestore reads!
-  }
-
-  db.collection('reviews').orderBy('createdAt', 'desc').get().then(snapshot => {
-    window.isFirestoreReviewsLoaded = true;
-    reviews = snapshot.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
-    _cacheSet('reviews', reviews);
-    renderReviewSummary();
-    renderPublicReviews();
-    // Update product cards with new ratings
-    if (document.getElementById('product-grid')) renderProducts();
-    if (typeof renderProductReviews === 'function') renderProductReviews();
-  }).catch(err => {
-    console.warn('Firestore reviews load error:', err);
-    try {
-      const fallback = JSON.parse(localStorage.getItem('krm_c_reviews') || '{}').d;
-      if (Array.isArray(fallback) && fallback.length > 0) {
-        reviews = fallback;
+    const cached = _cacheGet('reviews');
+    if (cached && Array.isArray(cached) && cached.length > 0) {
+        window.isFirestoreReviewsLoaded = true;
+        reviews = cached;
         renderReviewSummary();
         renderPublicReviews();
-      }
-    } catch(e) {}
-  });
+        if (document.getElementById('product-grid')) renderProducts();
+        if (typeof renderProductReviews === 'function') renderProductReviews();
+        return; // Served instantly from cache with 0 Firestore reads!
+    }
+
+    db.collection('reviews').orderBy('createdAt', 'desc').get().then(snapshot => {
+        window.isFirestoreReviewsLoaded = true;
+        reviews = snapshot.docs.map(doc => ({ firestoreId: doc.id, ...doc.data() }));
+        _cacheSet('reviews', reviews);
+        renderReviewSummary();
+        renderPublicReviews();
+        // Update product cards with new ratings
+        if (document.getElementById('product-grid')) renderProducts();
+        if (typeof renderProductReviews === 'function') renderProductReviews();
+    }).catch(err => {
+        console.warn('Firestore reviews load error:', err);
+        try {
+            const fallback = JSON.parse(localStorage.getItem('krm_c_reviews') || '{}').d;
+            if (Array.isArray(fallback) && fallback.length > 0) {
+                reviews = fallback;
+                renderReviewSummary();
+                renderPublicReviews();
+            }
+        } catch (e) { }
+    });
 }
 
 // Load reviews immediately on page load to prevent "0 reviews" flash
@@ -1304,12 +1304,12 @@ loadReviewsFromFirestore();
 let selectedRating = 5;
 const starsInps = document.querySelectorAll('#starRatingSelector span');
 starsInps.forEach((star, idx) => {
-  star.addEventListener('click', () => {
-    selectedRating = parseInt(star.getAttribute('data-val'));
-    starsInps.forEach((s, i) => {
-      s.classList.toggle('lit', i < selectedRating);
+    star.addEventListener('click', () => {
+        selectedRating = parseInt(star.getAttribute('data-val'));
+        starsInps.forEach((s, i) => {
+            s.classList.toggle('lit', i < selectedRating);
+        });
     });
-  });
 });
 
 let homeSelectedFiles = [];
@@ -1322,7 +1322,7 @@ if (homePhotoInput && homePhotoGrid) {
         const files = Array.from(homePhotoInput.files);
         const remaining = 3 - homeSelectedFiles.length;
         const toAdd = files.slice(0, remaining);
-        
+
         const originalText = homeUploadLabel.innerHTML;
         if (toAdd.length > 0) {
             homeUploadLabel.innerHTML = '<div style="padding:10px;">Compressing...</div>';
@@ -1332,7 +1332,7 @@ if (homePhotoInput && homePhotoGrid) {
             // Compress images using the helper (needs to be available in main.js or globally)
             const compressedFiles = await Promise.all(toAdd.map(f => (typeof compressImage === 'function' ? compressImage(f) : compressImageMain(f))));
             homeSelectedFiles = [...homeSelectedFiles, ...compressedFiles];
-            
+
             renderHomePhotoPreviews(homePhotoGrid, homeSelectedFiles, (updatedFiles) => {
                 homeSelectedFiles = updatedFiles;
                 if (homeUploadLabel) homeUploadLabel.style.display = homeSelectedFiles.length >= 3 ? 'none' : 'flex';
@@ -1406,38 +1406,38 @@ function compressImageMain(file, maxWidth = 800, maxHeight = 800, quality = 0.6)
 }
 
 const reviewForm = document.getElementById('reviewForm');
-if(reviewForm) {
-  reviewForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const submitBtn = reviewForm.querySelector('button[type="submit"]');
-    submitBtn.textContent = 'Submitting Review...';
-    submitBtn.disabled = true;
+if (reviewForm) {
+    reviewForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = reviewForm.querySelector('button[type="submit"]');
+        submitBtn.textContent = 'Submitting Review...';
+        submitBtn.disabled = true;
 
-    const newRev = {
-      name: document.getElementById('revName').value.trim(),
-      body: document.getElementById('revBody').value.trim(),
-      rating: selectedRating,
-      status: 'pending',
-      ...(homeSelectedFiles.length > 0 && { photos: homeSelectedFiles }) // Save Base64 strings directly to DB
-    };
-    
-    const success = await addReviewToFirestore(newRev);
-    
-    submitBtn.textContent = 'Post Review';
-    submitBtn.disabled = false;
+        const newRev = {
+            name: document.getElementById('revName').value.trim(),
+            body: document.getElementById('revBody').value.trim(),
+            rating: selectedRating,
+            status: 'pending',
+            ...(homeSelectedFiles.length > 0 && { photos: homeSelectedFiles }) // Save Base64 strings directly to DB
+        };
 
-    if (success) {
-      reviewForm.reset();
-      selectedRating = 5;
-      homeSelectedFiles = [];
-      if (homePhotoGrid) homePhotoGrid.innerHTML = '';
-      if (homeUploadLabel) homeUploadLabel.style.display = 'flex';
-      starsInps.forEach(s => s.classList.add('lit'));
-      showToast('Thank you! Your review has been submitted for approval.', 'success');
-    } else {
-      showToast('Something went wrong. Please try again.', 'error');
-    }
-  });
+        const success = await addReviewToFirestore(newRev);
+
+        submitBtn.textContent = 'Post Review';
+        submitBtn.disabled = false;
+
+        if (success) {
+            reviewForm.reset();
+            selectedRating = 5;
+            homeSelectedFiles = [];
+            if (homePhotoGrid) homePhotoGrid.innerHTML = '';
+            if (homeUploadLabel) homeUploadLabel.style.display = 'flex';
+            starsInps.forEach(s => s.classList.add('lit'));
+            showToast('Thank you! Your review has been submitted for approval.', 'success');
+        } else {
+            showToast('Something went wrong. Please try again.', 'error');
+        }
+    });
 }
 
 // Custom UI Toast Logic
@@ -1484,11 +1484,11 @@ function showToast(message, type = 'success') {
         <div class="toast-icon">${type === 'success' ? '✅' : '⚠️'}</div>
         <div class="toast-message">${message}</div>
     `;
-    
+
     document.body.appendChild(toast);
-    
+
     setTimeout(() => toast.classList.add('show'), 100);
-    setTimeout(() =>{
+    setTimeout(() => {
         toast.classList.remove('show');
         setTimeout(() => toast.remove(), 300);
     }, 3000);
@@ -1613,7 +1613,7 @@ function _preloadProductImages(products) {
 // 🚀 Idea 2: Background Precaching
 function _triggerBackgroundPrecache(products) {
     if (!products || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
-    
+
     // Extract all image URLs from all products
     const imageUrls = [];
     products.forEach(p => {

@@ -30,7 +30,7 @@ const storeData = {
         {
             id: "sample-product",
             hidden: false,
-            title: "500ml Trial Liquid Detergent + Fabric Conditioner (Direct Use)",
+            title: "500ml Sample Liquid Detergent ( Direct Use)",
             description: "Try our 500ml Trial Liquid Detergent + Fabric Conditioner (Direct Use) for soft, fresh, and beautifully scented clothes. Once you experience the premium cleaning and freshness, switch to our 1 Kg Detergent + Fabric Conditioner Concentrate — a powerful and economical solution that gives you more washes with long-lasting fragrance. 💙\n\"Clean Better • Save More • Feel the Freshness\"",
             price: 99.00,
             compareAtPrice: 199.00,
@@ -80,7 +80,7 @@ const storeData = {
         },
         {
             id: "detergent-fabric-conditioner",
-            title: "Detergent + Fabric Conditioner Concentrate 1kg Makes 5 Litres",
+            title: "Detergent Concentrate 1kg Makes 5 Litres Instantly",
             description: "Experience premium hospitality-grade cleaning. Our 2-in-1 ultra-concentrated formula combines powerful detergent with fabric conditioner, allowing you to make 5 litres from a single pack.\n\nDetergent + Fabric Conditioner ( 2 in 1 )\nOne Wash, Two Benefits\nPowerful detergent removes dirt and stains while fabric conditioner keeps clothes soft, smooth and fresh with a long-lasting fragrance",
             price: 399.00,
             compareAtPrice: 599.00,
@@ -90,7 +90,7 @@ const storeData = {
             boughtText: "1.2K+ Bought in Past Week",
             highlights: [
                 "Makes Instant 5 Litres at Home",
-                "2-in-1 Powerful Detergent + Fabric Conditioner",
+                "No Need Fabric Conditioner",
                 "99.9% Hospital-Grade Germ & Virus Protection"
             ],
             videoUrl: "https://youtu.be/wzkIU4E5kwc?si=1czx_b3ezZrfyplZ",
