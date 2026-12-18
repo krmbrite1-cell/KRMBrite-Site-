@@ -144,10 +144,10 @@ function loadProductOverridesAndInit() {
             }
         });
 
-        // Ensure Detergent Concentrate 1kg Makes 5 Litres Instantly is always Rs. 399 across all pages
+        // Ensure Detergent Concentrate 1kg Makes 5 Litres Instantly is always Rs. 444 across all pages
         mergedProducts.forEach(p => {
             if (p.id === 'detergent-fabric-conditioner') {
-                p.price = 399.00;
+                p.price = 444.00;
                 p.compareAtPrice = 599.00;
             }
         });

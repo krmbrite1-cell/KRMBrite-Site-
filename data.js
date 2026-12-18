@@ -82,7 +82,7 @@ const storeData = {
             id: "detergent-fabric-conditioner",
             title: "Detergent Concentrate 1kg Makes 5 Litres Instantly",
             description: "Experience premium hospitality-grade cleaning. Our 2-in-1 ultra-concentrated formula combines powerful detergent with fabric conditioner, allowing you to make 5 litres from a single pack.\n\nDetergent + Fabric Conditioner ( 2 in 1 )\nOne Wash, Two Benefits\nPowerful detergent removes dirt and stains while fabric conditioner keeps clothes soft, smooth and fresh with a long-lasting fragrance",
-            price: 399.00,
+            price: 444.00,
             compareAtPrice: 599.00,
             rating: 4.9,
             reviewsCount: 148,
