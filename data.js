@@ -30,27 +30,28 @@ const storeData = {
         {
             id: "sample-product",
             hidden: false,
-            title: "500ml Sample Liquid Detergent ( Direct Use)",
-            description: "Try our 500ml Trial Liquid Detergent + Fabric Conditioner (Direct Use) for soft, fresh, and beautifully scented clothes. Once you experience the premium cleaning and freshness, switch to our 1 Kg Detergent + Fabric Conditioner Concentrate — a powerful and economical solution that gives you more washes with long-lasting fragrance. 💙\n\"Clean Better • Save More • Feel the Freshness\"",
-            price: 99.00,
-            compareAtPrice: 199.00,
+            title: "Sample Trial 60ml ( Pack of 3)",
+            description: "Try our Sample Trial 60ml ( Pack of 3) Liquid Detergent (Direct Use) for soft, fresh, and beautifully scented clothes. Each 60ml pack is ready for 1 wash — experience 3 washes of premium cleaning and freshness, then switch to our 1 Kg Detergent Concentrate — a powerful and economical solution that gives you 5 litres with long-lasting fragrance. 💙\n\"Clean Better • Save More • Feel the Freshness\"",
+            price: 59.00,
+            compareAtPrice: 119.00,
             rating: 4.9,
             reviewsCount: 185,
             badges: ["Sale"],
             boughtText: "1.8K+ Bought in Past Week",
             highlights: [
-                "Ready-to-Use 500ml Direct Use Bottle",
+                "60ml Direct Use (3 Packs)",
                 "No Need Fabric Conditioner",
                 "Long-Lasting Lavender Fragrance"
             ],
             images: [
-                "Product/Sample/S1.webp",
-                "Product/Sample/S2.webp",
-                "Product/Sample/S3.webp",
-                "Product/Sample/S4.webp",
-                "Product/Sample/S5.webp",
-                "Product/Sample/S6.webp",
-                "Product/Sample/S7.webp"
+                "Product/Sample/S1.png",
+                "Product/Sample/S2.png",
+                "Product/Sample/S3.png",
+                "Product/Sample/S4.png",
+                "Product/Sample/S5.png",
+                "Product/Sample/S6.png",
+                "Product/Sample/S7.png",
+                "Product/Sample/S8.png"
             ],
             aboutHtml: `<div style="margin-top:20px;">
                             <h3 style="margin-bottom:25px; font-size:1.8rem; color:#0f172a; text-align:center;">Why Choose <span style="color:#2563eb;">KRM Brite?</span></h3>

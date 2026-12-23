@@ -31,10 +31,22 @@
                     </div>
                 </div>
                 <div style="margin-bottom: 25px; text-align: center; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-color); background: #ffffff; padding: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                    <img src="HI/MainBox.png" alt="Order Packaging Preview" id="checkoutPackageImg" style="width: 100%; max-width: 100%; height: auto; border-radius: 8px; display: block;">
-                    <!-- PREVIOUS BOX IMAGE (Uncomment to restore):
-                    <img src="HI/Box.webp" alt="Order Packaging Preview" style="width: 100%; max-width: 100%; height: auto; border-radius: 8px; display: block;">
-                    -->
+                    <img src="Product/Sample/S8.png" alt="Order Packaging Preview" id="checkoutPackageImg" style="width: 100%; max-width: 100%; height: auto; border-radius: 8px; display: block;">
+                    <script>
+                        (function() {
+                            try {
+                                var bn = JSON.parse(localStorage.getItem('krm_buy_now_item') || sessionStorage.getItem('krm_buy_now_item') || 'null');
+                                var items = bn ? [bn] : (JSON.parse(localStorage.getItem('mixx-cart')) || []);
+                                var hasSample = items.some(function(item) {
+                                    var id = String((item && item.id) || '').toLowerCase();
+                                    var title = String((item && item.title) || '').toLowerCase();
+                                    return id === 'sample-product' || id.indexOf('sample') !== -1 || id.indexOf('trail') !== -1 || id.indexOf('trial') !== -1 || title.indexOf('sample') !== -1 || title.indexOf('trail') !== -1 || title.indexOf('trial') !== -1;
+                                });
+                                var img = document.getElementById('checkoutPackageImg');
+                                if (img) img.src = (items.length === 0 || hasSample) ? 'Product/Sample/S8.png' : 'HI/MainBox.png';
+                            } catch (e) {}
+                        })();
+                    </script>
                 </div>
 
                 <h2 class="form-title">Shipping Address</h2>

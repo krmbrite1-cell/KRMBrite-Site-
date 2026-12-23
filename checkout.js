@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return id === 'sample-product' || id.includes('sample') || id.includes('trail') || id.includes('trial') || title.includes('sample') || title.includes('trail') || title.includes('trial');
     }
 
-    // 📦 Update top packaging preview image (ForSample.png for sample products, MainBox.png for others)
+    // 📦 Update top packaging preview image (Product/Sample/S8.png for sample products, MainBox.png for others)
     function updatePackagePreview() {
         const pkgImg = document.getElementById("checkoutPackageImg");
         if (!pkgImg) return;
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const currentTitle = liveProd ? liveProd.title : item.title;
             return isSampleProduct({ id: item.id, title: currentTitle });
         });
-        pkgImg.src = hasSample ? "HI/ForSample.png" : "HI/MainBox.png";
+        pkgImg.src = (cart.length === 0 || hasSample) ? "Product/Sample/S8.png" : "HI/MainBox.png";
     }
 
     // 🎟️ Temporarily hidden on checkout page

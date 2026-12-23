@@ -19,13 +19,20 @@ function initProductPage() {
         currentProduct = storeData.products.find(p => p.id === productId) || storeData.products[0];
     }
 
-    // Apply any admin overrides from Firestore
+    // Apply any admin overrides from Firestore (preserve canonical data for protected products)
     if (window._productOverrides && currentProduct && window._productOverrides[currentProduct.id]) {
         const ov = window._productOverrides[currentProduct.id];
-        const isSample = currentProduct.id === 'sample-product';
-        const hasBase64 = ov.images && Array.isArray(ov.images) && ov.images.some(img => typeof img === 'string' && img.startsWith('data:image'));
-        const safeImages = (isSample || hasBase64) ? currentProduct.images : (ov.images || currentProduct.images);
-        currentProduct = { ...currentProduct, ...ov, images: safeImages };
+        if (currentProduct.id === 'sample-product') {
+            currentProduct = { ...ov, ...currentProduct };
+        } else {
+            const hasBase64 = ov.images && Array.isArray(ov.images) && ov.images.some(img => typeof img === 'string' && img.startsWith('data:image'));
+            const safeImages = hasBase64 ? currentProduct.images : (ov.images || currentProduct.images);
+            currentProduct = { ...currentProduct, ...ov, images: safeImages };
+            if (currentProduct.id === 'detergent-fabric-conditioner') {
+                currentProduct.price = 444.00;
+                currentProduct.compareAtPrice = 599.00;
+            }
+        }
     }
 
     reviewsShown = REVIEWS_PER_PAGE;
@@ -48,7 +55,9 @@ function _updateProductSEO(product) {
         : `${baseUrl}/logo.avif`;
     const seoTitle = `${product.title} | KRM Brite - Buy Online India`;
     const seoDesc  = product.description
-        ? `${product.description} | 500ml makes 5 litres. 99.9% germ kill. Fast delivery across India.`
+        ? (product.id === 'sample-product'
+            ? `${product.description} | Fast delivery across India.`
+            : `${product.description} | 500ml makes 5 litres. 99.9% germ kill. Fast delivery across India.`)
         : `Shop ${product.title} from KRM Brite. Premium quality cleaning product. Fast delivery across India.`;
 
     // Page title

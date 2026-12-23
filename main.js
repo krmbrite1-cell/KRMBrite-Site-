@@ -144,8 +144,19 @@ function loadProductOverridesAndInit() {
             }
         });
 
-        // Ensure Detergent Concentrate 1kg Makes 5 Litres Instantly is always Rs. 444 across all pages
+        // Ensure canonical data for Sample Trial 60ml ( Pack of 3) and price for Detergent Concentrate 1kg across all pages (before & after DB sync)
+        const staticSample = _staticProducts.find(sp => sp.id === 'sample-product');
         mergedProducts.forEach(p => {
+            if (p.id === 'sample-product' && staticSample) {
+                p.hidden = false;
+                p.title = staticSample.title;
+                p.description = staticSample.description;
+                p.price = staticSample.price;
+                p.compareAtPrice = staticSample.compareAtPrice;
+                p.highlights = [...staticSample.highlights];
+                p.images = [...staticSample.images];
+                p.aboutHtml = staticSample.aboutHtml;
+            }
             if (p.id === 'detergent-fabric-conditioner') {
                 p.price = 444.00;
                 p.compareAtPrice = 599.00;
@@ -666,6 +677,16 @@ function renderProducts() {
                 ? Math.round(product.compareAtPrice - product.price)
                 : 0;
 
+            // Update title & highlights
+            const titleEl = card.querySelector('.product-title');
+            if (titleEl && titleEl.textContent !== product.title) {
+                titleEl.textContent = product.title;
+            }
+            const highlightsEl = card.querySelector('.single-prod-highlights');
+            if (highlightsEl && Array.isArray(product.highlights) && product.highlights.length > 0) {
+                highlightsEl.innerHTML = product.highlights.map(h => `<li><span class="chk">✓</span> ${h}</li>`).join('');
+            }
+
             // Update reviews
             const reviewsEl = card.querySelector('.product-reviews');
             if (reviewsEl) {
@@ -727,12 +748,16 @@ function renderProducts() {
                 if (product.images && product.images[0] && imgDefault.getAttribute('src') !== product.images[0]) {
                     imgDefault.src = product.images[0];
                 }
+                imgDefault.alt = product.title;
                 imgDefault.style.opacity = '1';
                 if (index === 0) imgDefault.decoding = 'sync';
             }
             const imgHover = card.querySelector('.img-hover');
-            if (imgHover && product.images && product.images[1] && imgHover.getAttribute('src') !== product.images[1]) {
-                imgHover.src = product.images[1];
+            if (imgHover && product.images && product.images[1]) {
+                if (imgHover.getAttribute('src') !== product.images[1]) {
+                    imgHover.src = product.images[1];
+                }
+                imgHover.alt = `${product.title} alternate view`;
             }
         });
         return;
@@ -999,12 +1024,15 @@ function renderCartDrawer() {
         const itemTotal = currentPrice * item.quantity;
         total += itemTotal;
 
+        const currentImages = (liveProd && liveProd.images && liveProd.images.length > 0) ? liveProd.images : item.images;
+        const currentTitle = liveProd ? liveProd.title : item.title;
+
         html += `
             <div class="cart-item">
-                <img src="${item.images[0]}" class="cart-item-img" alt="${item.title}" onerror="if(this.src.endsWith('.avif'))this.src=this.src.replace('.avif','.webp')">
+                <img src="${currentImages[0]}" class="cart-item-img" alt="${currentTitle}" onerror="if(this.src.endsWith('.avif'))this.src=this.src.replace('.avif','.webp')">
                 <div class="cart-item-info">
                     <div style="display: flex; justify-content: space-between; align-items: start;">
-                        <div class="cart-item-title">${liveProd ? liveProd.title : item.title}</div>
+                        <div class="cart-item-title">${currentTitle}</div>
                         <button onclick="removeFromCart('${item.id}')" style="background:none; border:none; padding:0; color: #ff0000; cursor: pointer; font-size: 12px; text-decoration: underline;">Remove</button>
                     </div>
                     <div class="cart-item-price">${storeData.settings.currencySymbol} ${currentPrice.toFixed(2)}</div>
