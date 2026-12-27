@@ -1026,19 +1026,20 @@ function downloadOrdersPdf(ordersToPrint, filename) {
     doc.setFontSize(9.5);
     doc.text('TO,', textX, toTop + 5.2);
 
-    // Courier badge at top-right of TO section (auto-sized so it stays inside box)
-    const deliveryPartner = (_pdf(o.deliveryBy) || 'ST Courier').trim();
+    // Courier badge at top-right of TO section (single-line, centered, auto-sized inside box)
+    const deliveryPartner = (_pdf(o.deliveryBy) || 'ST Courier').replace(/\s+/g, ' ').trim();
     const courierBadgeText = deliveryPartner.toUpperCase();
     let badgeFs = 7.5;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(badgeFs);
     const maxBadgeW = innerW - 10;
-    while (badgeFs > 4.8 && doc.getTextWidth(courierBadgeText) + 3.6 > maxBadgeW) {
+    const badgePadX = 2.0;
+    while (badgeFs > 4.5 && doc.getTextWidth(courierBadgeText) + badgePadX * 2 + 0.6 > maxBadgeW) {
       badgeFs -= 0.5;
       doc.setFontSize(badgeFs);
     }
-    const badgePadX = 1.8;
-    const badgeW = Math.min(maxBadgeW, doc.getTextWidth(courierBadgeText) + badgePadX * 2);
+    const textW = doc.getTextWidth(courierBadgeText);
+    const badgeW = Math.min(maxBadgeW, textW + badgePadX * 2 + 0.6);
     const badgeH = 5.2;
     const badgeX = x + cellW - padX - badgeW;
     const badgeY = toTop + 1.4;
@@ -1048,7 +1049,7 @@ function downloadOrdersPdf(ordersToPrint, filename) {
     doc.setFillColor(240, 243, 248);
     doc.rect(badgeX, badgeY, badgeW, badgeH, 'FD');
     doc.setTextColor(0, 0, 0);
-    doc.text(courierBadgeText, badgeX + badgePadX, badgeY + 3.8, { maxWidth: badgeW - badgePadX * 2 });
+    doc.text(courierBadgeText, badgeX + badgeW / 2, badgeY + (badgeH / 2) + (badgeFs * 0.13), { align: 'center' });
 
     // Auto-fit Customer Name, Phone, and Full Address inside TO box clearly & large
     const custName = (_pdf(o.firstName) || 'Customer').replace(/\s+/g, ' ').trim();
