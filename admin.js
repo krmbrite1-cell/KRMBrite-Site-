@@ -893,24 +893,38 @@ function downloadOrdersPdf(ordersToPrint, filename) {
     return;
   }
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  // A4 Landscape: 297mm x 210mm, 0.5cm (5mm) margin on all sides, 5 columns x 2 rows = 10 labels per sheet
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape' });
 
-  const pageW = 210;
-  const margin = 8;
-  const gutter = 3;
-  const labelW = pageW - margin * 2;
-  // 5 labels per A4 page
-  const labelH = (297 - margin * 2 - gutter * 4) / 5;
-  const fromW = labelW * 0.34;
-  const toX = margin + fromW + 4;
+  const pageW = 297;
+  const pageH = 210;
+  const margin = 5; // 0.5 cm margin on all sides
+  const cols = 5;
+  const rows = 2;
+  const colGap = 2;
+  const rowGap = 3;
+  const cellW = (pageW - margin * 2 - colGap * (cols - 1)) / cols; // 55.8 mm
+  const cellH = (pageH - margin * 2 - rowGap * (rows - 1)) / rows; // 98.5 mm
+  const padX = 1.8;
+  const innerW = cellW - padX * 2; // 52.2 mm
 
-  let yPos = margin;
+  // Section heights inside each label (compact FROM -> spacious TO -> spacious ORDER DETAILS)
+  const fromH = 14.5;
+  const toH = 52.0;
+
+  const lineHeightFor = (fs) => fs * 0.41;
 
   ordersToPrint.forEach((o, idx) => {
-    if (idx > 0 && idx % 5 === 0) {
+    if (idx > 0 && idx % 10 === 0) {
       doc.addPage();
-      yPos = margin;
     }
+
+    const posInPage = idx % 10;
+    const row = Math.floor(posInPage / cols);
+    const col = posInPage % cols;
+    const x = margin + col * (cellW + colGap);
+    const y = margin + row * (cellH + rowGap);
+    const textX = x + padX;
 
     const pin = String(o.pincode || (o.notes && o.notes.pincode) || '').trim();
     const addrParts = [
@@ -920,7 +934,7 @@ function downloadOrdersPdf(ordersToPrint, filename) {
       o.state || (o.notes && o.notes.state),
       pin ? `PIN: ${pin}` : ''
     ].filter(Boolean);
-    const addr = addrParts.length ? addrParts.join(', ') : '—';
+    const addr = (addrParts.length ? addrParts.join(', ') : '—').replace(/\s+/g, ' ').trim();
 
     let items = '';
     if (Array.isArray(o.items) && o.items.length > 0) {
@@ -938,100 +952,207 @@ function downloadOrdersPdf(ordersToPrint, filename) {
     } else {
       items = 'Order Item (x1)';
     }
-    const lBottom = yPos + labelH;
+    items = items.replace(/\s+/g, ' ').trim();
 
-    // Outer border
+    // Outer label border & horizontal section dividers
     doc.setDrawColor(0);
-    doc.setLineWidth(0.6);
-    doc.rect(margin, yPos, labelW, labelH);
-
-    // Vertical divider
-    doc.setLineWidth(0.4);
-    doc.line(margin + fromW, yPos, margin + fromW, lBottom);
-
-    // ── FROM section ──
-    let fy = yPos + 8;
-    doc.setFontSize(15); doc.setFont('helvetica', 'bold');
-    doc.text('FROM,', margin + 3, fy);
-    fy += 7.5;
-    doc.setFontSize(20); doc.setFont('helvetica', 'bold');
-    doc.text('KRM Brite', margin + 3, fy);
-    fy += 8;
-    doc.setFontSize(13); doc.setFont('helvetica', 'bold');
-    const fromLines = ['73, Amman koil Street,', 'v.Kattupalayam,', 'sathankuppam post,', 'Cuddalore - 607004'];
-    fromLines.forEach(line => { doc.text(line, margin + 3, fy); fy += 6; });
-    fy += 2;
-    doc.setFontSize(13); doc.setFont('helvetica', 'bold');
-    doc.text('Ph: 7094328711', margin + 3, fy);
-
-    // ── TO section ──
-    let ty = yPos + 6.5;
-    doc.setFontSize(13); doc.setFont('helvetica', 'bold');
-    doc.text('TO,', toX + 1.5, ty);
-
-    // ── COURIER PARTNER BADGE (TOP RIGHT - BOLD & CLEAR) ──
-    const deliveryPartner = (_pdf(o.deliveryBy) || 'ST Courier').trim();
-    const courierBadgeText = `COURIER: ${deliveryPartner.toUpperCase()}`;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.5);
-    const badgeTextW = doc.getTextWidth(courierBadgeText);
-    const badgePadX = 3;
-    const badgeW = badgeTextW + (badgePadX * 2);
-    const badgeH = 6.5;
-    const badgeX = margin + labelW - badgeW - 2.5;
-    const badgeY = yPos + 2;
-
-    doc.setDrawColor(0);
+    doc.setTextColor(0, 0, 0);
     doc.setLineWidth(0.5);
+    doc.rect(x, y, cellW, cellH);
+
+    doc.setLineWidth(0.35);
+    doc.line(x, y + fromH, x + cellW, y + fromH);
+    doc.line(x, y + fromH + toH, x + cellW, y + fromH + toH);
+
+    // Clip all text strictly inside this cell's inner boundary so orders can never mix
+    const canClip = typeof doc.saveGraphicsState === 'function'
+      && typeof doc.clip === 'function'
+      && typeof doc.discardPath === 'function'
+      && typeof doc.restoreGraphicsState === 'function';
+    if (canClip) {
+      doc.saveGraphicsState();
+      doc.rect(x + 0.4, y + 0.4, cellW - 0.8, cellH - 0.8, null);
+      doc.clip();
+      doc.discardPath();
+    }
+
+    // ── 1. FROM SECTION (KRM Brite, Karur Pincode, Phone) ──
+    let fy = y + 4.3;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text('FROM:', textX, fy);
+    doc.setFontSize(11);
+    doc.text('KRM Brite', textX + 11.5, fy);
+
+    fy += 4.3;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.0);
+    doc.text('Karur - 639001', textX, fy);
+
+    fy += 4.0;
+    doc.setFontSize(9.0);
+    doc.text('Ph: 7094328711', textX, fy);
+
+    // ── 2. TO SECTION + COURIER BADGE ──
+    const toTop = y + fromH;
+    const toBottom = toTop + toH;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text('TO,', textX, toTop + 5.2);
+
+    // Courier badge at top-right of TO section (auto-sized so it stays inside box)
+    const deliveryPartner = (_pdf(o.deliveryBy) || 'ST Courier').trim();
+    const courierBadgeText = deliveryPartner.toUpperCase();
+    let badgeFs = 7.5;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(badgeFs);
+    const maxBadgeW = innerW - 10;
+    while (badgeFs > 4.8 && doc.getTextWidth(courierBadgeText) + 3.6 > maxBadgeW) {
+      badgeFs -= 0.5;
+      doc.setFontSize(badgeFs);
+    }
+    const badgePadX = 1.8;
+    const badgeW = Math.min(maxBadgeW, doc.getTextWidth(courierBadgeText) + badgePadX * 2);
+    const badgeH = 5.2;
+    const badgeX = x + cellW - padX - badgeW;
+    const badgeY = toTop + 1.4;
+
+    doc.setDrawColor(0);
+    doc.setLineWidth(0.35);
     doc.setFillColor(240, 243, 248);
     doc.rect(badgeX, badgeY, badgeW, badgeH, 'FD');
     doc.setTextColor(0, 0, 0);
-    doc.text(courierBadgeText, badgeX + badgePadX, badgeY + 4.8);
+    doc.text(courierBadgeText, badgeX + badgePadX, badgeY + 3.8, { maxWidth: badgeW - badgePadX * 2 });
 
-    ty += 6;
-    doc.setFontSize(17); doc.setFont('helvetica', 'bold');
-    doc.text(_pdf(o.firstName) || '', toX + 1.5, ty);
-    ty += 6;
-    doc.setFontSize(12.5); doc.setFont('helvetica', 'bold');
-    doc.text(`Ph: ${_pdf(o.number)}`, toX + 1.5, ty); ty += 5.2;
+    // Auto-fit Customer Name, Phone, and Full Address inside TO box clearly & large
+    const custName = (_pdf(o.firstName) || 'Customer').replace(/\s+/g, ' ').trim();
+    const phoneLine = `Ph: ${_pdf(o.number) || '-'}`;
+    const fullAddr = _pdf(addr);
+    const toBodyTop = toTop + 8.5;
+    const availToH = toBottom - toBodyTop - 1.2;
 
-    // Address rendering: dynamic sizing + bulletproof PIN code preservation
-    doc.setFont('helvetica', 'bold');
-    const addrFontSize = addr.length > 110 ? 9.5 : 10.5;
-    const addrLineHeight = addr.length > 110 ? 3.8 : 4.2;
-    doc.setFontSize(addrFontSize);
-    let addrLines = doc.splitTextToSize(_pdf(addr), labelW - fromW - 8);
+    const toFitSteps = [
+      { nameFs: 10.5, phFs: 9.2, addrFs: 8.6, gap: 1.0 },
+      { nameFs: 9.8, phFs: 8.7, addrFs: 8.1, gap: 0.85 },
+      { nameFs: 9.0, phFs: 8.2, addrFs: 7.6, gap: 0.7 },
+      { nameFs: 8.4, phFs: 7.6, addrFs: 7.1, gap: 0.55 },
+      { nameFs: 7.8, phFs: 7.1, addrFs: 6.6, gap: 0.45 },
+      { nameFs: 7.0, phFs: 6.5, addrFs: 6.0, gap: 0.35 },
+      { nameFs: 6.2, phFs: 5.8, addrFs: 5.4, gap: 0.3 }
+    ];
 
-    const maxAddrLines = 4;
-    if (addrLines.length > maxAddrLines) {
-      if (pin && !addrLines.slice(0, maxAddrLines).some(l => l.includes(pin))) {
-        let lastLine = addrLines[maxAddrLines - 1];
-        if (lastLine.length > 32) lastLine = lastLine.slice(0, 30) + '...';
-        addrLines[maxAddrLines - 1] = `${lastLine} PIN: ${pin}`;
-      }
-      addrLines = addrLines.slice(0, maxAddrLines);
-    } else {
-      if (pin && !addrLines.some(l => l.includes(pin))) {
-        addrLines[addrLines.length - 1] += ` PIN: ${pin}`;
-      }
+    let chosenTo = toFitSteps[toFitSteps.length - 1];
+    let toLayout = null;
+
+    for (const step of toFitSteps) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(step.nameFs);
+      const nameLines = doc.splitTextToSize(custName, innerW);
+
+      doc.setFontSize(step.phFs);
+      const phLines = doc.splitTextToSize(phoneLine, innerW);
+
+      doc.setFontSize(step.addrFs);
+      const addrLines = doc.splitTextToSize(fullAddr, innerW);
+
+      const neededH =
+        nameLines.length * lineHeightFor(step.nameFs) +
+        step.gap +
+        phLines.length * lineHeightFor(step.phFs) +
+        step.gap +
+        addrLines.length * lineHeightFor(step.addrFs);
+
+      toLayout = { nameLines, phLines, addrLines, neededH };
+      chosenTo = step;
+      if (neededH <= availToH) break;
     }
 
-    addrLines.forEach(line => {
-      doc.text(line, toX + 1.5, ty);
-      ty += addrLineHeight;
+    let ty = toBodyTop + lineHeightFor(chosenTo.nameFs) * 0.78;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(chosenTo.nameFs);
+    toLayout.nameLines.forEach(line => {
+      doc.text(line, textX, ty);
+      ty += lineHeightFor(chosenTo.nameFs);
     });
 
-    ty += 1.2;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
-    const totalStr = _pdf(o.totalCost || '').replace(/^Rs\.?\s*/, ''); // strip leading Rs. to re-add cleanly
-    doc.text(`Order #${_pdf(o.id)}  |  Total: Rs.${totalStr}  |  ${deliveryPartner}`, toX + 1.5, ty);
-    ty += 5;
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
-    const safeItems = _pdf(items);
-    const itemLines = doc.splitTextToSize(`Items: ${safeItems}`, labelW - fromW - 8);
-    itemLines.slice(0, 2).forEach(line => { doc.text(line, toX + 1.5, ty); ty += 4.5; });
+    ty += chosenTo.gap;
+    doc.setFontSize(chosenTo.phFs);
+    toLayout.phLines.forEach(line => {
+      doc.text(line, textX, ty);
+      ty += lineHeightFor(chosenTo.phFs);
+    });
 
-    yPos += labelH + gutter;
+    ty += chosenTo.gap;
+    doc.setFontSize(chosenTo.addrFs);
+    toLayout.addrLines.forEach(line => {
+      doc.text(line, textX, ty);
+      ty += lineHeightFor(chosenTo.addrFs);
+    });
+
+    // ── 3. ORDER DETAILS SECTION ──
+    const ordTop = toBottom;
+    const ordBottom = y + cellH;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text('Order Details:', textX, ordTop + 4.2);
+
+    const totalStr = _pdf(o.totalCost || '').replace(/^Rs\.?\s*/, '');
+    const orderMeta = `Order #${_pdf(o.id)}  |  Total: Rs.${totalStr}`;
+    const itemsText = `Items: ${_pdf(items)}`;
+    const ordBodyTop = ordTop + 5.6;
+    const availOrdH = ordBottom - ordBodyTop - 1.2;
+
+    const ordFitSteps = [
+      { metaFs: 8.6, itemFs: 8.4, gap: 0.9 },
+      { metaFs: 8.0, itemFs: 7.8, gap: 0.75 },
+      { metaFs: 7.5, itemFs: 7.2, gap: 0.6 },
+      { metaFs: 7.0, itemFs: 6.7, gap: 0.5 },
+      { metaFs: 6.4, itemFs: 6.1, gap: 0.4 },
+      { metaFs: 5.8, itemFs: 5.5, gap: 0.3 },
+      { metaFs: 5.2, itemFs: 5.0, gap: 0.25 }
+    ];
+
+    let chosenOrd = ordFitSteps[ordFitSteps.length - 1];
+    let ordLayout = null;
+
+    for (const step of ordFitSteps) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(step.metaFs);
+      const metaLines = doc.splitTextToSize(orderMeta, innerW);
+
+      doc.setFontSize(step.itemFs);
+      const itemLines = doc.splitTextToSize(itemsText, innerW);
+
+      const neededH =
+        metaLines.length * lineHeightFor(step.metaFs) +
+        step.gap +
+        itemLines.length * lineHeightFor(step.itemFs);
+
+      ordLayout = { metaLines, itemLines, neededH };
+      chosenOrd = step;
+      if (neededH <= availOrdH) break;
+    }
+
+    let oy = ordBodyTop + lineHeightFor(chosenOrd.metaFs) * 0.78;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(chosenOrd.metaFs);
+    ordLayout.metaLines.forEach(line => {
+      doc.text(line, textX, oy);
+      oy += lineHeightFor(chosenOrd.metaFs);
+    });
+
+    oy += chosenOrd.gap;
+    doc.setFontSize(chosenOrd.itemFs);
+    ordLayout.itemLines.forEach(line => {
+      doc.text(line, textX, oy);
+      oy += lineHeightFor(chosenOrd.itemFs);
+    });
+
+    if (canClip) {
+      doc.restoreGraphicsState();
+    }
   });
 
   const date = new Date().toLocaleDateString('en-IN').replace(/\//g, '-');
