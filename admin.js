@@ -908,9 +908,9 @@ function downloadOrdersPdf(ordersToPrint, filename) {
   const padX = 1.8;
   const innerW = cellW - padX * 2; // 52.2 mm
 
-  // Section heights inside each label (compact FROM -> spacious TO -> spacious ORDER DETAILS)
-  const fromH = 14.5;
-  const toH = 52.0;
+  // Section heights inside each label (FROM -> TO -> ORDER DETAILS)
+  const fromH = 19.0;
+  const toH = 49.5;
 
   const lineHeightFor = (fs) => fs * 0.41;
 
@@ -976,22 +976,47 @@ function downloadOrdersPdf(ordersToPrint, filename) {
       doc.discardPath();
     }
 
-    // ── 1. FROM SECTION (KRM Brite, Karur Pincode, Phone) ──
-    let fy = y + 4.3;
+    // ── 1. FROM SECTION ──
+    let fy = y + 4.0;
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.0);
     doc.text('FROM:', textX, fy);
-    doc.setFontSize(11);
-    doc.text('KRM Brite', textX + 11.5, fy);
+    doc.setFontSize(10.0);
+    doc.text('KRM Brite', textX + 10.5, fy);
 
-    fy += 4.3;
+    const fromAddrText = '73, Amman kovil street, v.Kattupalayam, santhankuppam post, Cuddalore-607004';
+    const fromPhoneText = 'Ph: 7094328711';
+    const fromBodyTop = y + 5.2;
+    const availFromH = (y + fromH) - fromBodyTop - 1.0;
+
+    const fromFitSteps = [
+      { addrFs: 7.2, phFs: 7.8, gap: 0.4 },
+      { addrFs: 6.8, phFs: 7.4, gap: 0.3 },
+      { addrFs: 6.4, phFs: 7.0, gap: 0.25 },
+      { addrFs: 5.9, phFs: 6.5, gap: 0.2 }
+    ];
+    let chosenFrom = fromFitSteps[fromFitSteps.length - 1];
+    let fromAddrLines = [];
+    for (const step of fromFitSteps) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(step.addrFs);
+      const lines = doc.splitTextToSize(fromAddrText, innerW);
+      const needH = lines.length * lineHeightFor(step.addrFs) + step.gap + lineHeightFor(step.phFs);
+      fromAddrLines = lines;
+      chosenFrom = step;
+      if (needH <= availFromH) break;
+    }
+
+    fy = fromBodyTop + lineHeightFor(chosenFrom.addrFs) * 0.8;
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.0);
-    doc.text('Karur - 639001', textX, fy);
-
-    fy += 4.0;
-    doc.setFontSize(9.0);
-    doc.text('Ph: 7094328711', textX, fy);
+    doc.setFontSize(chosenFrom.addrFs);
+    fromAddrLines.forEach(line => {
+      doc.text(line, textX, fy);
+      fy += lineHeightFor(chosenFrom.addrFs);
+    });
+    fy += chosenFrom.gap;
+    doc.setFontSize(chosenFrom.phFs);
+    doc.text(fromPhoneText, textX, fy);
 
     // ── 2. TO SECTION + COURIER BADGE ──
     const toTop = y + fromH;
